@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>黑湖小屋——五间房逃脱</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#05070a;color:#e9dfc9;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+body{background:radial-gradient(1200px 700px at 50% -10%,#16202e 0%,#05070a 60%)}
+#wrap{max-width:1180px;margin:0 auto;padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 4px 8px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(18px,3.4vw,28px);letter-spacing:4px;font-weight:400;color:#e8d9ae}
+h1 b{color:#b33a2b;font-weight:400}.sub{font-size:12px;color:#8fa0b3;font-style:italic;letter-spacing:1px}
+#hud{display:flex;gap:16px;font-size:14px;background:rgba(13,20,32,.9);border:1px solid #33445c;border-radius:10px;padding:7px 14px;color:#cfe0f2}
+#hud b{color:#f2c14e;font-weight:400}
+#stage{position:relative;border:1px solid #3a4a63;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.85);background:#0a0f16}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(4,6,10,.9);border:1px solid rgba(242,193,78,.45);color:#ffe9b0;padding:10px 22px;border-radius:24px;font-size:clamp(14px,2.4vw,17px);font-style:italic;max-width:90%;text-align:center;pointer-events:none;transition:opacity .35s;line-height:1.35}
+#roomTag{position:absolute;top:12px;left:16px;font-size:clamp(14px,2.6vw,20px);letter-spacing:3px;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;text-transform:uppercase}
+#roomTag small{display:block;font-size:11px;letter-spacing:2px;color:#b9c8da;font-style:italic;text-transform:none;margin-top:2px}
+#bar{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+#inv{flex:1;display:flex;gap:8px;background:rgba(13,20,32,.92);border:1px solid #33445c;border-radius:10px;padding:8px;min-height:66px;align-items:center;overflow-x:auto}
+#invLabel{font-size:11px;letter-spacing:2px;color:#8fa0b3;writing-mode:vertical-rl;transform:rotate(180deg)}
+.slot{flex:0 0 auto;width:58px;height:50px;border:1px dashed #4c5f78;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:23px;background:#0a111d;cursor:pointer;transition:all .15s}
+.slot small{font-size:8.5px;color:#cfe0f2;text-align:center;line-height:1.05;padding:0 2px}
+.slot.sel{border:2px solid #f2c14e;background:#2a2110;transform:translateY(-3px)}
+button{background:linear-gradient(180deg,#22344f,#16243a);color:#ffe9b0;border:1px solid rgba(242,193,78,.55);border-radius:10px;padding:0 18px;font-family:Georgia,serif;font-size:15px;cursor:pointer;min-height:66px}
+button:active{transform:scale(.97)}
+#overlay{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,16,26,.55),rgba(2,4,7,.93) 78%);z-index:50}
+#overlay h2{font-size:clamp(30px,6.5vw,58px);letter-spacing:8px;margin:0;font-weight:400;color:#efe3c2}
+#overlay h2 b{color:#b33a2b;font-weight:400}
+#overlay .rule{width:min(420px,70%);height:1px;background:linear-gradient(90deg,transparent,#f2c14e,transparent);margin:14px 0}
+#overlay p{max-width:620px;line-height:1.65;color:#c9d6e6;font-size:clamp(14px,2.6vw,17px);font-style:italic;margin:4px 0}
+#overlay button{margin-top:20px;padding:16px 42px;font-size:19px;min-height:58px;min-width:min(320px,86vw);border-radius:30px;touch-action:manipulation;position:relative;z-index:2}
+.hidden{display:none!important}
+#toast{position:absolute;top:14px;right:16px;background:rgba(4,6,10,.88);border:1px solid rgba(242,193,78,.5);color:#ffe9b0;border-radius:10px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
+#objective{margin:0 0 8px;padding:9px 14px;background:linear-gradient(90deg,rgba(179,58,43,.22),rgba(13,20,32,.92) 45%);border:1px solid rgba(242,193,78,.4);border-radius:10px;color:#ffe9b0;font-size:clamp(13px,2.4vw,16px);letter-spacing:1px}
+#cluePanel{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,4,7,.82);padding:20px}
+#clueCard{max-width:560px;width:100%;max-height:82vh;overflow:auto;background:linear-gradient(180deg,#182233,#0b111c);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:24px 26px;color:#e9dfc9;box-shadow:0 30px 80px rgba(0,0,0,.9)}
+#clueCard h3{margin:0 0 6px;letter-spacing:4px;color:#f2c14e;font-weight:400}
+#clueCard li{margin:9px 0;line-height:1.55;color:#c9d6e6}
+#clueCard button{width:100%;margin-top:14px;min-height:50px;border-radius:26px}
+footer{text-align:center;color:#5f7186;font-size:12px;font-style:italic;padding:10px 0 2px}
+</style></head><body><div id="wrap">
+<header><div><h1>黑湖小屋</h1><div class="sub">五间房 · 五块记忆 · 一条出路</div></div>
+<div id="hud"><span>⏱ <b id="time">00:00</b></span><span>◆ 黑方块 <b id="mem">0 / 5</b></span><span>✦ 分数 <b id="score">0</b></span></div></header>
+<div id="objective">🎯 目标：进入小屋，找回五块黑方块</div>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas>
+<div id="roomTag"></div><div id="toast"></div><div id="msg"></div>
+<div id="overlay"><h2>THE <b>黑湖</b><br>HOUSE</h2><div class="rule"></div>
+<p>雨夜。一栋不该存在的房子。姐姐的字迹：</p>
+<p>“他们夺走我的记忆，锁进五间房。<br>找回黑方块。不要相信画里的人。—— E”</p>
+<p style="color:#8fa0b3;font-size:13px">点击查看 · 选中道具再点使用处 · 机关可放大特写 · 左右箭头换房间</p>
+<button id="startBtn">▶ &nbsp;进入小屋 · 开始游戏</button></div></div>
+<div id="bar"><div id="inv"><div id="invLabel">口袋</div></div>
+<button id="clueBtn">📓 线索</button><button id="hintBtn">💡 提示</button><button id="soundBtn">🔊</button><button id="restartBtn">↺</button></div>
+<footer>建议戴耳机 · 每个机关都能放大细看 · 线索都藏在房间里</footer></div>
+<script>
+'use strict';
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=1280,H=720;let DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;}fit();addEventListener('resize',fit);
+const S={room:0,zoom:null,inv:[],sel:null,flags:{},mem:0,score:0,t0:0,started:false,won:false,bookSeq:[],clockH:9,clockM:20,keypad:'',safeDial:[0,0,0,0],fade:1,fadeDir:-1,pending:null,shake:0,msgT:0,par:{x:0,y:0}};
+const ITEMS={螺丝刀:{icon:'🪛',name:'螺丝刀'},ironkey:{icon:'🗝️',name:'铁钥匙'},brasskey:{icon:'🔑',name:'黄铜钥匙'},goldkey:{icon:'🗝️',name:'金钥匙'},保险丝:{icon:'🔌',name:'保险丝'},电池:{icon:'🔋',name:'电池'},目镜:{icon:'🔍',name:'目镜'},match:{icon:'🕯️',name:'蜡烛'},摇柄:{icon:'⚙️',name:'摇柄'}};
+const ROOMS=[{name:'第一间 · 书房',sub:'她写信的地方'},{name:'第二间 · 图书馆',sub:'书记得人遗忘的'},{name:'第三间 · 实验室',sub:'吃记忆的机器'},{name:'第四间 · 大厅',sub:'座钟停在11:47'},{name:'第五间 · 大门',sub:'五块方块，一条出路'}];
+function has(id){return S.inv.includes(id)}function flag(k){return !!S.flags[k]}
+function give(id){if(!has(id)){S.inv.push(id);toast('获得：'+ITEMS[id].icon+' '+ITEMS[id].name);sfx('get');renderInv();}}
+function take(id){S.inv=S.inv.filter(x=>x!==id);if(S.sel===id)S.sel=null;renderInv();}
+function add分数(n){S.score+=n;document.getElementById('score').textContent=S.score;}
+function getCube(){S.mem++;setTimeout(objective,50);document.getElementById('mem').textContent=S.mem+' / 5';add分数(200);sfx('方块');toast('⬛ 回收黑方块 ('+S.mem+'/5)');}
+function msg(t,hold){const m=document.getElementById('msg');m.textContent=t;m.style.opacity=1;S.msgT=performance.now()+(hold||4600);}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2800);}
+function go(room,zoom){S.pending={room:room,zoom:zoom||null};S.fadeDir=1;}
+function applyPending(){if(!S.pending)return;S.room=S.pending.room;S.zoom=S.pending.zoom;S.pending=null;S.fadeDir=-1;updateTag();objective();}
+function objective(){const o=document.getElementById('objective');if(!o)return;let t;
+ if(S.won)t='🌅 你逃出来了。黑湖在身后沉默。';
+ else if(!flag('paintingMoved'))t='🎯 目标：书房里有什么在注视你——查看那幅画像';
+ else if(!flag('safeOpen'))t='🎯 目标：画像后藏着保险柜，密码与年份有关';
+ else if(!flag('drawerOpen'))t='🎯 目标：用铁钥匙打开书桌抽屉';
+ else if(!flag('方块1'))t='🎯 目标：抽屉深处有黑色的东西，拿走它';
+ else if(!flag('booksDone'))t='🎯 目标：去图书馆，按颜色顺序触碰四本书（线索在书房）';
+ else if(!flag('machineOn'))t='🎯 目标：实验室的机器需要保险丝、电池和摇柄';
+ else if(!flag('方块3'))t='🎯 目标：启动机器，取走黑方块并记住数字';
+ else if(!flag('clockDone'))t='🎯 目标：大厅座钟停在错误的时间——把它调对';
+ else if(!flag('codeDone'))t='🎯 目标：大门键盘需要四位数字';
+ else if(S.mem<5)t='🎯 目标：还差 '+(5-S.mem)+' 块黑方块';
+ else t='🎯 目标：金锁、密码、五方块——推开大门';
+ if(o.textContent!==t)o.textContent=t;}
+function clues(){const c=['姐姐的信：找回五块黑方块，不要相信画里的人。'];
+ if(flag('paintingMoved'))c.push('画像后刻着年份：1847。');
+ if(flag('safeOpen'))c.push('保险柜里是铁钥匙，冷如湖水。');
+ if(flag('drawerOpen'))c.push('抽屉纸条：红、蓝、绿、金——书的顺序。');
+ if(flag('booksDone'))c.push('书架机关给出黄铜钥匙与电池。');
+ if(flag('machineOn'))c.push('机器显示四位数字：7391。');
+ if(flag('clockDone'))c.push('座钟调到 11:47，金钥匙落下。');
+ c.push('已回收黑方块：'+S.mem+' / 5');return c;}
+function showClues(){let d=document.getElementById('cluePanel');
+ if(!d){d=document.createElement('div');d.id='cluePanel';document.body.appendChild(d);}
+ d.innerHTML='<div id="clueCard"><h3>📓 线索本</h3><ul>'+clues().map(x=>'<li>'+x+'</li>').join('')+'</ul><button id="clueClose">合上</button></div>';
+ d.classList.remove('hidden');
+ document.getElementById('clueClose').onclick=()=>d.classList.add('hidden');
+ d.onclick=e=>{if(e.target===d)d.classList.add('hidden');};}
+function updateTag(){const r=ROOMS[S.room];document.getElementById('roomTag').innerHTML=r.name+'<small>'+r.sub+'</small>';}
+function renderInv(){const inv=document.getElementById('inv');inv.querySelectorAll('.slot').forEach(e=>e.remove());
+ if(!S.inv.length){const d=document.createElement('div');d.className='slot';d.innerHTML='<small style="font-size:11px;color:#5f7186">口袋<br>空空</small>';inv.appendChild(d);return;}
+ S.inv.forEach(id=>{const d=document.createElement('div');d.className='slot'+(S.sel===id?' sel':'');d.innerHTML=ITEMS[id].icon+'<small>'+ITEMS[id].name+'</small>';
+ d.onclick=()=>{S.sel=(S.sel===id?null:id);sfx('click');renderInv();if(S.sel)msg(ITEMS[id].name+' 已选中——点击使用处。');};inv.appendChild(d);});}
+let AC=null,soundOn=true,amb=[];
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function tone(f,d,type,v,slide){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.setValueAtTime(v||.12,AC.currentTime);
+ g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+function noiseBurst(d,v,fc){if(!AC||!soundOn)return;const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),ch=b.getChannelData(0);
+ for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();
+ f.type='lowpass';f.frequency.value=fc||900;const g=AC.createGain();g.gain.value=v||.15;s.connect(f).connect(g).connect(AC.destination);s.start();}
+function sfx(k){if(!AC||!soundOn)return;
+ if(k==='click')tone(1400,.05,'square',.03);
+ else if(k==='wood'){noiseBurst(.12,.18,500);tone(140,.12,'sine',.1,90);}
+ else if(k==='metal'){tone(2200,.25,'triangle',.06,1800);tone(3300,.18,'sine',.04);}
+ else if(k==='unlock'){tone(900,.08,'square',.05);setTimeout(()=>tone(1500,.14,'triangle',.08),90);noiseBurst(.08,.1,2000);}
+ else if(k==='get'){[660,880,1320].forEach((f,i)=>setTimeout(()=>tone(f,.22,'sine',.08),i*80));}
+ else if(k==='方块'){[110,165,220,330].forEach((f,i)=>setTimeout(()=>tone(f,.7,'sine',.1),i*130));}
+ else if(k==='bad'){tone(160,.3,'sawtooth',.06,110);S.shake=8;}
+ else if(k==='piano'){const n=[220,261.6,329.6,392,523.3];tone(n[Math.floor(Math.random()*n.length)],1.4,'sine',.06);}
+ else if(k==='thunder')noiseBurst(1.6,.2,220);
+ else if(k==='door'){noiseBurst(.7,.2,300);tone(70,.8,'sine',.14,45);}
+ else if(k==='win'){[262,330,392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,1.1,'sine',.1),i*180));}}
+function startAmbience(){if(!AC||amb.length)return;const g=AC.createGain();g.gain.value=.03;g.connect(AC.destination);
+ [55,82.4,110].forEach(f=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start();amb.push(o);});
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
+ const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1300;
+ const rg=AC.createGain();rg.gain.value=.016;s.connect(f).connect(rg).connect(AC.destination);s.start();amb.push(s);
+ setInterval(()=>{if(soundOn&&Math.random()<.4)sfx('piano');if(Math.random()<.1)sfx('thunder');},7000);}
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function RR(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function C(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+function L(x1,y1,x2,y2,c,w){ctx.strokeStyle=c;ctx.lineWidth=w||2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function T(t,x,y,size,c,align,font){ctx.fillStyle=c||'#e9dfc9';ctx.font=(font||'')+' '+size+'px Georgia,serif';ctx.textAlign=align||'center';ctx.fillText(t,x,y);}
+function grad(x,y,w,h,stops){const g=ctx.createLinearGradient(x,y,x,y+h);stops.forEach(s=>g.addColorStop(s[0],s[1]));ctx.fillStyle=g;ctx.fillRect(x,y,w,h);}
+function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.globalAlpha=a==null?.5:a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.globalAlpha=1;}
+function grain(){ctx.globalAlpha=.05;for(let i=0;i<220;i++)R(Math.random()*W,Math.random()*H,1.6,1.6,Math.random()<.5?'#fff':'#000');ctx.globalAlpha=1;}
+function vignette(){const g=ctx.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,H*.95);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function dust(t){for(let i=0;i<42;i++){const x=(i*173+Math.sin(t*.0002+i)*30)%W,y=(i*97+t*.012*(1+i%3))%H;C(x,y,1.3,'rgba(255,240,200,.32)');}}
+function candle(x,y,s,t){const fl=Math.sin(t*.012+x)*3;R(x-4*s,y,8*s,34*s,'#e8dcc0');R(x-4*s,y,3*s,34*s,'#fff6e0');
+ glow(x,y-14*s,95*s,'rgba(255,170,60,.55)',.5+Math.sin(t*.01)*.08);
+ ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(x+fl*.4,y-13*s,5*s,11*s,fl*.02,0,7);ctx.fill();
+ ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.ellipse(x+fl*.4,y-10*s,2.4*s,6*s,0,0,7);ctx.fill();}
+function wallBase(top,bottom,floor){grad(0,0,W,560,[[0,top],[1,bottom]]);ctx.globalAlpha=.13;
+ for(let x=0;x<W;x+=86)L(x,0,x,560,'#000',2);ctx.globalAlpha=1;R(0,540,W,14,'#1a120a');
+ grad(0,554,W,166,[[0,floor],[1,'#0a0705']]);ctx.globalAlpha=.32;
+ for(let i=0;i<9;i++)L(0,574+i*18,W,574+i*18,'#000',2);
+ for(let x=-200;x<W+200;x+=150)L(x,720,x+260,554,'#000',2);ctx.globalAlpha=1;}
+function windowRain(x,y,w,h,t){RR(x-10,y-10,w+20,h+20,6,'#2a1c10');grad(x,y,w,h,[[0,'#24344a'],[.6,'#16222f'],[1,'#0d1622']]);
+ C(x+w*.78,y+h*.2,26,'rgba(230,238,248,.85)');glow(x+w*.78,y+h*.2,85,'rgba(200,220,255,.5)',.32);
+ ctx.fillStyle='#0b1420';ctx.beginPath();ctx.moveTo(x,y+h*.82);
+ for(let i=0;i<=8;i++)ctx.lineTo(x+w*i/8,y+h*.82-Math.abs(Math.sin(i*2.3))*h*.16);
+ ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.fill();
+ ctx.strokeStyle='rgba(190,215,245,.5)';ctx.lineWidth=1.6;ctx.beginPath();
+ for(let i=0;i<44;i++){const rx=x+((i*67+t*.35)%w),ry=y+((i*113+t*.9)%h);ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+15);}
+ ctx.stroke();L(x+w/2,y,x+w/2,y+h,'#2a1c10',8);L(x,y+h/2,x+w,y+h/2,'#2a1c10',8);}
+function pulse(x,y,t){const p=1+Math.sin(t*.004)*.18;ctx.strokeStyle='rgba(242,193,78,.7)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(x,y,13*p,0,7);ctx.stroke();C(x,y,3.5,'#f2c14e');}
+function backBtn(){RR(1096,18,164,46,23,'rgba(8,12,20,.88)');ctx.strokeStyle='rgba(242,193,78,.6)';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.roundRect(1096,18,164,46,23);ctx.stroke();T('‹  返回',1178,48,19,'#ffe9b0');}
+function navArrows(){if(S.room>0){C(44,360,30,'rgba(8,12,20,.75)');T('‹',44,373,36,'#ffe9b0');}
+ if(S.room<4){C(1236,360,30,'rgba(8,12,20,.75)');T('›',1236,373,36,'#ffe9b0');}}
+function 方块Draw(x,y,s,t){const bob=Math.sin(t*.002)*5;ctx.save();ctx.translate(x,y+bob);ctx.rotate(Math.sin(t*.001)*.08);
+ glow(0,0,s*2.2,'rgba(120,160,255,.45)',.4);R(-s/2,-s/2,s,s,'#05070c');
+ ctx.strokeStyle='#8fb6ff';ctx.lineWidth=2;ctx.strokeRect(-s/2,-s/2,s,s);
+ ctx.beginPath();ctx.moveTo(-s/2,-s/2);ctx.lineTo(-s/2+s*.28,-s/2-s*.28);ctx.lineTo(s/2+s*.28,-s/2-s*.28);ctx.lineTo(s/2,-s/2);
+ ctx.moveTo(s/2,s/2);ctx.lineTo(s/2+s*.28,s/2-s*.28);ctx.lineTo(s/2+s*.28,-s/2-s*.28);ctx.stroke();
+ C(0,0,s*.09,'#cfe2ff');ctx.restore();}
+/* ---------- rooms ---------- */
+function draw书房(t){wallBase('#2c3542','#1a212c','#3a2a1a');windowRain(90,70,300,380,t);
+ /* painting man */
+ RR(880,64,300,380,8,'#4a3319');RR(896,80,268,348,4,'#20262e');
+ grad(896,80,268,348,[[0,'#33404e'],[1,'#141a22']]);C(1030,190,58,'#d8c8a8'); /* face */
+ ctx.fillStyle='#141a22';ctx.beginPath();ctx.ellipse(1030,330,105,120,0,Math.PI,0);ctx.fill();R(925,330,210,98,'#141a22');
+ R(958,84,144,26,'#0c0f14');R(988,52,84,40,'#0c0f14'); /* hat */
+ const look=S.par.x*8;C(1008+look,186,7,'#0a0a0a');C(1052+look,186,7,'#0a0a0a');
+ ctx.strokeStyle='#8a6f4d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(1030,232,26,.15*Math.PI,.85*Math.PI);ctx.stroke();
+ T('Mr. Owl, 1847',1030,466,17,'#c9b98a','center','italic');
+ if(flag('paintingMoved')){ctx.save();ctx.translate(880,64);ctx.rotate(-.06);ctx.restore();
+  RR(806,120,86,120,6,'#11161e');T('1847',849,190,26,'#f2c14e');T('carved',849,216,13,'#8fa0b3','center','italic');}
+ /* desk */
+ grad(430,430,560,26,[[0,'#6b4a2a'],[1,'#4a3018']]);R(455,456,26,120,'#3a2612');R(940,456,26,120,'#3a2612');
+ RR(500,466,190,74,6,'#54381e');ctx.strokeStyle='#2c1c0c';ctx.strokeRect(500,466,190,74);C(595,503,10,'#c9a24e');
+ RR(730,466,190,74,6,'#54381e');ctx.strokeRect(730,466,190,74);C(825,503,10,'#c9a24e');
+ /* letter, ink, candle, photo */
+ ctx.save();ctx.translate(620,412);ctx.rotate(-.05);R(-72,-26,144,52,'#efe6cc');
+ ctx.globalAlpha=.6;for(let i=0;i<4;i++)L(-58,-12+i*11,58,-12+i*11,'#6b5a3a',2);ctx.globalAlpha=1;ctx.restore();
+ C(800,414,17,'#10141c');C(800,410,11,'#1d2a3d');candle(900,392,1.15,t);candle(500,398,.9,t+400);
+ RR(690,352,74,92,4,'#6b4a2a');R(698,360,58,66,'#b8c4cf');C(718,388,13,'#d8c8a8');C(740,388,13,'#c8b490');
+ ctx.fillStyle='#33404e';ctx.beginPath();ctx.ellipse(727,426,26,18,0,Math.PI,0);ctx.fill();
+ /* rug + 方块 pedestal hint */
+ ctx.fillStyle='rgba(120,34,28,.55)';ctx.beginPath();ctx.ellipse(640,648,360,52,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(242,193,78,.4)';ctx.beginPath();ctx.ellipse(640,648,320,42,0,0,7);ctx.stroke();
+ if(!flag('方块1'))pulse(595,503,t); if(!flag('paintingMoved'))pulse(1030,250,t);
+ pulse(620,412,t);navArrows();}
+function draw图书馆(t){wallBase('#2e2a33','#1c1822','#33241a');windowRain(980,60,230,330,t);
+ /* shelves */
+ for(let s=0;s<3;s++){const x=90+s*285;R(x,80,260,470,'#2c1e12');R(x+12,92,236,446,'#1c130b');
+  for(let sh=0;sh<4;sh++){const y=196+sh*108;R(x+8,y,244,12,'#4a3319');
+   let bx=x+20;const cols=['#7a2e2a','#2e4a6b','#3d5a34','#8a6a2a','#5a3a6b','#94502e','#2a5a5e'];
+   for(let i=0;i<9;i++){const bw=20+((i*37+s*13+sh*7)%12),bh=74+((i*23+sh*11)%22);
+    R(bx,y-bh,bw,bh,cols[(i+s+sh)%7]);R(bx+3,y-bh+8,bw-6,3,'rgba(242,193,78,.55)');bx+=bw+4;}}}
+ /* four coloured books pedestal */
+ RR(430,560,420,20,6,'#4a3319');const cols=[['#b33a2b','red'],['#2e6bb3','blue'],['#3f9e4d','green'],['#f2c14e','gold']];
+ cols.forEach((c,i)=>{const x=480+i*82,up=S.bookSeq.includes(i)?-16:0;RR(x,462+up,58,98,5,c[0]);
+  R(x+8,478+up,42,4,'rgba(255,255,255,.6)');T('✦',x+29,530+up,24,'rgba(255,255,255,.85)');});
+ T('“先伤口，再天空，再田野，再王冠。”',640,622,19,'#c9b98a','center','italic');
+ candle(180,500,1.2,t);candle(1100,500,1.2,t+700);
+ if(!flag('booksDone'))pulse(640,500,t);navArrows();}
+function drawLab(t){wallBase('#26333a','#151e24','#2c2c30');
+ /* machine The Room style */
+ glow(640,330,330,flag('machineOn')?'rgba(90,220,190,.5)':'rgba(120,140,170,.35)',.45);
+ RR(430,120,420,430,26,'#2e3d47');RR(448,138,384,394,20,'#22303a');
+ ctx.strokeStyle='#c9a24e';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(448,138,384,394,20);ctx.stroke();
+ [[468,158],[812,158],[468,512],[812,512]].forEach(p=>{C(p[0],p[1],9,'#c9a24e');L(p[0]-6,p[1],p[0]+6,p[1],'#5a4512',3);});
+ C(640,300,118,'#101a22');ctx.strokeStyle='#c9a24e';ctx.lineWidth=6;ctx.beginPath();ctx.arc(640,300,118,0,7);ctx.stroke();
+ ctx.strokeStyle='#5a7186';ctx.lineWidth=2;ctx.beginPath();ctx.arc(640,300,96,0,7);ctx.stroke();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6+t*.0003;L(640+Math.cos(a)*96,300+Math.sin(a)*96,640+Math.cos(a)*112,300+Math.sin(a)*112,'#c9a24e',3);}
+ if(flag('machineOn')){方块Draw(640,300,64,t);glow(640,300,150,'rgba(120,255,220,.6)',.5);}
+ else{T('◇',640,322,64,'#41586b');}
+ /* screen */
+ RR(520,452,240,58,8,'#0a1410');T(flag('machineOn')?'7391':'— — — —',640,492,34,flag('machineOn')?'#7dffc9':'#2e4a3d');
+ /* vent + 保险丝 slot + 摇柄 socket */
+ RR(120,180,210,150,10,'#2e3d47');for(let i=0;i<5;i++)R(140,202+i*24,170,10,'#101a22');
+ T('VENT',225,166,16,'#8fa0b3');[[138,196],[312,196],[138,314],[312,314]].forEach(p=>C(p[0],p[1],7,'#c9a24e'));
+ RR(950,180,210,150,10,'#2e3d47');T('POWER',1055,166,16,'#8fa0b3');
+ RR(1000,224,110,26,13,flag('保险丝In')?'#7dffc9':'#101a22');T(flag('保险丝In')?'⚡':'保险丝',1055,243,17,flag('保险丝In')?'#063':'#5a7186');
+ C(1055,300,26,'#101a22');ctx.strokeStyle='#c9a24e';ctx.beginPath();ctx.arc(1055,300,26,0,7);ctx.stroke();
+ if(flag('摇柄In')){L(1055,300,1105,268,'#c9a24e',9);C(1110,264,13,'#8a5a2a');}
+ /* bottles */
+ [150,220,1010,1080].forEach((x,i)=>{const c=['#3f9e8a','#7a4a9e','#b3702e','#3a6bb3'][i];
+  RR(x,470,44,86,10,c);R(x+14,448,16,26,c);glow(x+22,512,52,c,.35);});
+ R(100,556,1080,16,'#1c130b');candle(360,500,1,t);
+ if(!flag('ventOpen'))pulse(225,255,t); if(!flag('保险丝In'))pulse(1055,237,t);
+ if(flag('machineOn')&&!flag('方块3'))pulse(640,300,t);navArrows();}
+function draw大厅(t){wallBase('#332b2e','#201a1e','#3a2a1a');windowRain(90,70,250,360,t);windowRain(940,70,250,360,t);
+ /* grandfather clock */
+ RR(545,60,190,520,14,'#3a2612');RR(561,76,158,488,10,'#2c1c0c');
+ C(640,190,72,'#efe6cc');ctx.strokeStyle='#8a6a2a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(640,190,72,0,7);ctx.stroke();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2;T(String(i===0?12:i),640+Math.cos(a)*54,196+Math.sin(a)*54,17,'#3a2c14');}
+ const ha=((S.clockH%12)+S.clockM/60)*Math.PI/6-Math.PI/2,ma=S.clockM*Math.PI/30-Math.PI/2;
+ L(640,190,640+Math.cos(ha)*38,190+Math.sin(ha)*38,'#1c130b',7);L(640,190,640+Math.cos(ma)*56,190+Math.sin(ma)*56,'#1c130b',4);
+ C(640,190,7,'#b33a2b');
+ RR(590,300,100,220,50,'rgba(160,190,220,.13)');const swing=Math.sin(t*.0022)*.32;
+ L(640,310,640+Math.sin(swing)*150,310+Math.cos(swing)*150,'#c9a24e',5);
+ C(640+Math.sin(swing)*158,310+Math.cos(swing)*158,26,'#c9a24e');C(640+Math.sin(swing)*150,310+Math.cos(swing)*150,10,'#ffe9b0');
+ T(String(S.clockH).padStart(2,'0')+':'+String(S.clockM).padStart(2,'0'),640,556,22,'#f2c14e');
+ /* portraits */
+ [[400,150],[880,150]].forEach((p,i)=>{RR(p[0]-62,p[1]-82,124,164,6,'#4a3319');R(p[0]-50,p[1]-70,100,140,'#222a34');
+  C(p[0],p[1]-22,30,'#d8c8a8');ctx.fillStyle='#141a22';ctx.beginPath();ctx.ellipse(p[0],p[1]+58,42,40,0,Math.PI,0);ctx.fill();
+  C(p[0]-11+S.par.x*4,p[1]-26,4,'#0a0a0a');C(p[0]+11+S.par.x*4,p[1]-26,4,'#0a0a0a');});
+ candle(430,470,1.3,t);candle(850,470,1.3,t+500);
+ ctx.fillStyle='rgba(90,30,60,.5)';ctx.beginPath();ctx.ellipse(640,652,380,50,0,0,7);ctx.fill();
+ if(!flag('clockDone'))pulse(640,190,t);navArrows();}
+function draw大门Room(t){wallBase('#20262e','#12181f','#2c241c');
+ glow(640,330,380,flag('doorOpen')?'rgba(255,220,150,.75)':'rgba(140,170,220,.4)',.55);
+ /* great door */
+ RR(470,40,340,560,16,'#2c1c0c');const open=flag('doorOpen')?120:0;
+ grad(486,56,150-open,528,[[0,'#4a3319'],[1,'#2c1c0c']]);grad(644+open,56,150-open,528,[[0,'#54381e'],[1,'#33200e']]);
+ if(flag('doorOpen')){grad(596,56,88,528,[[0,'#fff3c4'],[1,'#f2c14e']]);}
+ [120,260,400].forEach(y=>{R(500,y,120-open,10,'#1c130b');R(660+open,y,120-open,10,'#1c130b');});
+ C(622-open,330,13,'#c9a24e');C(658+open,330,13,'#c9a24e');
+ /* 方块 sockets */
+ for(let i=0;i<5;i++){const x=400+i*120,y=648;RR(x-30,y-30,60,60,8,'#141c26');
+  ctx.strokeStyle=i<S.mem?'#8fb6ff':'#3a4a63';ctx.lineWidth=2;ctx.strokeRect(x-30,y-30,60,60);
+  if(i<S.mem)方块Draw(x,y,34,t+i*300);else T('◇',x,y+9,26,'#3a4a63');}
+ T(S.mem+' / 5 black 方块s',640,622,19,'#c9b98a','center','italic');
+ /* keypad + 金锁 */
+ RR(880,220,190,250,14,'#22303a');RR(906,244,138,52,8,'#0a1410');
+ T(S.keypad.padEnd(4,'·'),975,280,34,'#7dffc9');
+ for(let i=0;i<9;i++){const x=920+(i%3)*56,y=330+Math.floor(i/3)*48;C(x,y,20,'#2e3d47');T(String(i+1),x,y+7,20,'#e9dfc9');}
+ C(975,474,20,'#2e3d47');T('0',975,481,20,'#e9dfc9');
+ RR(210,220,190,250,14,'#22303a');C(305,320,52,'#c9a24e');C(305,308,17,'#2c1c0c');R(297,308,16,42,'#2c1c0c');
+ T(flag('goldUnlocked')?'UNLOCKED':'金锁',305,420,19,flag('goldUnlocked')?'#7dffc9':'#c9b98a','center','italic');
+ candle(150,500,1.2,t);candle(1130,500,1.2,t+600);
+ if(flag('doorOpen'))pulse(640,330,t);navArrows();}
+const DRAW=[draw书房,draw图书馆,drawLab,draw大厅,draw大门Room];
+/* ---------- zoom close-ups (The Room mechanic) ---------- */
+function zoomFrame(title,sub){grad(0,0,W,H,[[0,'#141c26'],[1,'#070b11']]);glow(640,340,520,'rgba(200,170,110,.35)',.4);
+ T(title,640,84,34,'#efe3c2');T(sub,640,118,17,'#8fa0b3','center','italic');backBtn();}
+function drawZoom(t){const z=S.zoom;
+ if(z==='drawer'){zoomFrame('书桌抽屉','有墨水和雨的味道');
+  RR(290,180,700,380,16,'#54381e');RR(320,210,640,320,12,'#3a2612');
+  if(!flag('drawerOpen')){C(640,370,34,'#c9a24e');C(640,358,12,'#2c1c0c');R(634,358,12,34,'#2c1c0c');
+   T('锁着。小小的铁钥匙孔。',640,610,20,'#c9b98a','center','italic');pulse(640,370,t);}
+  else{R(350,240,580,260,'#241708');ctx.save();ctx.translate(500,360);ctx.rotate(-.08);R(-110,-70,220,140,'#efe6cc');
+   T('11:47',0,8,44,'#7a1f16');T('座钟，座钟',0,44,17,'#6b5a3a','center','italic');ctx.restore();
+   if(!flag('方块1'))方块Draw(790,360,86,t);else T('空的，却是温的。',790,368,19,'#8fa0b3','center','italic');
+   if(!flag('drawerLoot')){T('🪛',650,300,44);T('🔍',650,440,40);pulse(650,300,t);pulse(650,440,t);}}}
+ else if(z==='painting'){zoomFrame('Mr. Owl','不要相信他');
+  RR(390,140,500,460,10,'#4a3319');grad(414,164,452,412,[[0,'#33404e'],[1,'#141a22']]);
+  C(640,320,105,'#d8c8a8');R(520,180,240,36,'#0c0f14');R(565,118,150,70,'#0c0f14');
+  const look=S.par.x*12;C(600+look,312,11,'#0a0a0a');C(680+look,312,11,'#0a0a0a');
+  ctx.strokeStyle='#8a6f4d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(640,392,44,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  if(S.sel==='目镜'||flag('目镜Used')){T('1847',640,540,40,'#f2c14e');T('藏在颜料之下',640,572,16,'#8fa0b3','center','italic');}
+  else T('这里颜料很厚。下面藏着东西…',640,640,19,'#c9b98a','center','italic');
+  pulse(640,430,t);}
+ else if(z==='safe'){zoomFrame('墙内保险柜','四个黄铜拨盘 · 点击转动');
+  RR(340,170,600,400,22,'#2e3d47');ctx.strokeStyle='#c9a24e';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(340,170,600,400,22);ctx.stroke();
+  C(640,320,86,'#22303a');ctx.strokeStyle='#c9a24e';ctx.beginPath();ctx.arc(640,320,86,0,7);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;L(640+Math.cos(a)*66,320+Math.sin(a)*66,640+Math.cos(a)*80,320+Math.sin(a)*80,'#c9a24e',4);}
+  L(640,320,640,252,'#f2c14e',7);C(640,320,16,'#c9a24e');
+  S.safeDial.forEach((d,i)=>{const x=490+i*100;RR(x-38,452,76,84,10,'#141c26');T(String(d),x,508,46,'#f2c14e');T('▲',x,446,16,'#8fa0b3');});
+  if(flag('safeOpen')){RR(340,170,600,400,22,'rgba(6,10,14,.55)');T('🗝️  铁钥匙',640,330,40,'#ffe9b0');}
+  else T('某个年份刻在这栋房子里…',640,630,19,'#c9b98a','center','italic');}
+ else if(z==='books'){zoomFrame('四色书','wound · sky · field · crown');
+  const cols=[['#b33a2b','伤口'],['#2e6bb3','天空'],['#3f9e4d','田野'],['#c9a24e','王冠']];
+  cols.forEach((c,i)=>{const x=330+i*165,up=S.bookSeq.includes(i)?-26:0;RR(x,240+up,120,300,8,c[0]);
+   R(x+14,268+up,92,5,'rgba(255,255,255,.65)');T('✦',x+60,360+up,44,'rgba(255,255,255,.9)');
+   ctx.save();ctx.translate(x+60,470+up);ctx.rotate(-Math.PI/2);T(c[1],0,6,19,'#fff');ctx.restore();});
+  T(S.bookSeq.length?'Pressed: '+S.bookSeq.map(i=>['red','blue','green','gold'][i]).join(' → '):'按诗句的顺序按下。',640,630,20,'#c9b98a','center','italic');}
+ else if(z==='clock'){zoomFrame('落地座钟','调到她写的时间——点 + / −');
+  C(640,330,190,'#efe6cc');ctx.strokeStyle='#8a6a2a';ctx.lineWidth=10;ctx.beginPath();ctx.arc(640,330,190,0,7);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2;T(String(i===0?12:i),640+Math.cos(a)*148,342+Math.sin(a)*148,34,'#3a2c14');}
+  const ha=((S.clockH%12)+S.clockM/60)*Math.PI/6-Math.PI/2,ma=S.clockM*Math.PI/30-Math.PI/2;
+  L(640,330,640+Math.cos(ha)*100,330+Math.sin(ha)*100,'#1c130b',13);L(640,330,640+Math.cos(ma)*150,330+Math.sin(ma)*150,'#1c130b',8);
+  C(640,330,13,'#b33a2b');
+  [['− hour',360],['+ hour',520],['− min',760],['+ min',920]].forEach(b=>{RR(b[1]-66,576,132,54,27,'#22344f');
+   ctx.strokeStyle='rgba(242,193,78,.6)';ctx.beginPath();ctx.roundRect(b[1]-66,576,132,54,27);ctx.stroke();T(b[0],b[1],611,21,'#ffe9b0');});
+  T(String(S.clockH).padStart(2,'0')+':'+String(S.clockM).padStart(2,'0'),640,566,30,'#f2c14e');}
+ else if(z==='letter'){zoomFrame('她的信','字迹在结尾颤抖');
+  ctx.save();ctx.translate(640,380);ctx.rotate(-.02);R(-300,-220,600,440,'#efe6cc');R(-300,-220,600,14,'#d8c8a8');
+  ctx.fillStyle='#3a2c14';ctx.font='italic 27px Georgia';ctx.textAlign='left';
+  ['My dearest —','如果你读到这封信，这栋房子','也困住你了。五间房，五块方块。','画中人知道年份。','书知道顺序。','机器知道数字。','座钟知道时刻：11:47。','把它们都带到门前。','不要留下来吃晚饭。','— E.'].forEach((l,i)=>ctx.fillText(l,-258,-150+i*42));
+  ctx.restore();}
+}
+/* ---------- interaction ---------- */
+function inRect(x,y,rx,ry,rw,rh){return x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh;}
+function inCirc(x,y,cx,cy,r){return (x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r;}
+function need(item,what){msg('锁着。它需要'+what+'。'+(has(item)?'先选择'+ITEMS[item].name+'（在口袋里）。':''));sfx('bad');}
+function clickZoom(x,y){const z=S.zoom;
+ if(inRect(x,y,1096,18,164,46)){sfx('wood');go(S.room,null);return;}
+ if(z==='drawer'){
+  if(!flag('drawerOpen')){if(S.sel==='ironkey'){S.flags.drawerOpen=true;take('ironkey');sfx('unlock');add分数(100);msg('铁钥匙转动。里面：纸条、工具…和黑色的东西。');}
+   else need('ironkey','小铁钥匙');return;}
+  if(inCirc(x,y,790,360,70)&&!flag('方块1')){S.flags.方块1=true;getCube();msg('黑方块。温热，微微嗡鸣。(1/5)');return;}
+  if(inCirc(x,y,650,300,55)&&!flag('gotScrew')){S.flags.gotScrew=true;give('螺丝刀');msg('螺丝刀。实验室的通风口…');return;}
+  if(inCirc(x,y,650,440,55)&&!flag('gotLens')){S.flags.gotLens=true;give('目镜');msg('目镜。房间总把东西藏在明处。');return;}
+  msg('“11:47 — 座钟，座钟.” 又是她的字迹。');}
+ else if(z==='painting'){
+  if(S.sel==='目镜'){S.flags.目镜Used=true;S.flags.paintingMoved=true;sfx('metal');add分数(100);
+   msg('透过目镜，颜料下数字灼现：1847。猫头鹰先生去世之年。');}
+  else if(!flag('paintingMoved')){S.flags.paintingMoved=true;sfx('wood');add分数(60);
+   msg('画像转开。后面是保险柜，灰泥上刻着——1847。返回点击它。');}
+  else msg('他的眼睛跟着你。1847。保险柜在他身后——返回。');}
+ else if(z==='safe'){
+  if(flag('safeOpen')){if(!flag('gotIron')){S.flags.gotIron=true;give('ironkey');msg('铁钥匙，冷如湖水。');}return;}
+  for(let i=0;i<4;i++){if(inRect(x,y,452+i*100,440,76,110)){S.safeDial[i]=(S.safeDial[i]+1)%10;sfx('metal');
+   if(S.safeDial.join('')==='1847'){S.flags.safeOpen=true;sfx('unlock');add分数(150);msg('1847。保险柜叹息着打开。');}
+   return;}}
+  msg('四个拨盘。一个年份…');}
+ else if(z==='books'){
+  if(flag('booksDone')){msg('书后空洞。已空。');return;}
+  for(let i=0;i<4;i++){if(inRect(x,y,330+i*165,210,120,340)){if(S.bookSeq.includes(i))return;
+   S.bookSeq.push(i);sfx('wood');const want=[0,1,2,3];
+   if(S.bookSeq.length===4){if(S.bookSeq.join()===want.join()){S.flags.booksDone=true;add分数(150);sfx('unlock');
+     give('brasskey');give('电池');setTimeout(()=>{if(!flag('方块2')){S.flags.方块2=true;getCube();}},600);
+     msg('伤口、天空、田野、王冠。暗格打开：黄铜钥匙、电池——和黑方块。(2/5)');}
+    else{S.bookSeq=[];sfx('bad');msg('沉闷一声。顺序错了——书复位。读诗句。');}}
+   return;}}}
+ else if(z==='clock'){
+  if(inRect(x,y,294,576,132,54))S.clockH=(S.clockH+23)%24;
+  else if(inRect(x,y,454,576,132,54))S.clockH=(S.clockH+1)%24;
+  else if(inRect(x,y,694,576,132,54))S.clockM=(S.clockM+59)%60;
+  else if(inRect(x,y,854,576,132,54))S.clockM=(S.clockM+1)%60;
+  else return;
+  sfx('metal');
+  if(S.clockH===11&&S.clockM===47&&!flag('clockDone')){S.flags.clockDone=true;add分数(150);sfx('unlock');
+   give('goldkey');setTimeout(()=>{if(!flag('方块4')){S.flags.方块4=true;getCube();}},600);
+   msg('11:47。座钟敲响，抽屉落下：金钥匙——和黑方块。(4/5)');}}
+ else if(z==='letter'){msg('五间房。五块方块。 不要留下来吃晚饭。');}}
+function clickRoom(x,y){
+ if(!S.zoom){if(S.room>0&&inCirc(x,y,44,360,34)){sfx('wood');go(S.room-1);return;}
+  if(S.room<4&&inCirc(x,y,1236,360,34)){sfx('wood');go(S.room+1);return;}}
+ if(S.room===0){
+  if(inRect(x,y,880,64,300,380)){ /* painting / safe behind */
+   if(flag('paintingMoved')&&S.sel!=='目镜'){go(0,'safe');}
+   else go(0,'painting');sfx('wood');return;}
+  if(inRect(x,y,806,120,86,120)&&flag('paintingMoved')){go(0,'safe');return;}
+  if(inRect(x,y,500,466,190,74)){go(0,'drawer');sfx('wood');return;}
+  if(inRect(x,y,730,466,190,74)){msg('1847年就凉透的茶。旁边放着摇柄。');
+   if(!flag('gotCrank')){S.flags.gotCrank=true;give('摇柄');}return;}
+  if(inCirc(x,y,620,412,80)){go(0,'letter');return;}
+  if(inRect(x,y,90,70,300,380)){msg('黑湖上雨。高大的东西站在水里看着。');sfx('thunder');return;}
+  msg('书房。书桌、画像、雨。她来过这里。');}
+ else if(S.room===1){
+  if(inRect(x,y,430,440,420,150)){go(1,'books');sfx('wood');return;}
+  if(inRect(x,y,90,80,780,470)){msg('成千上万本书。 全是关于湖的。');return;}
+  if(inRect(x,y,980,60,230,330)){msg('窗台上的乌鸦。它知道你的名字。你决定不问。');return;}
+  msg('四色书在讲台上等着。');}
+ else if(S.room===2){
+  if(inRect(x,y,120,180,210,150)){ /* vent */
+   if(flag('ventOpen')){if(!flag('gotFuse')){S.flags.gotFuse=true;give('保险丝');msg('通风口里：保险丝，还能用。');}
+    else msg('通风口空了。');}
+   else if(S.sel==='螺丝刀'){S.flags.ventOpen=true;sfx('metal');add分数(80);msg('四颗螺丝。盖子落下。里面有东西闪光——再点。');}
+   else need('螺丝刀','a 螺丝刀');return;}
+  if(inRect(x,y,950,180,210,150)){ /* power */
+   if(!flag('保险丝In')){if(S.sel==='保险丝'){S.flags.保险丝In=true;take('保险丝');sfx('unlock');msg('保险丝装好。机器还需要电池和摇柄。');}
+    else need('保险丝','a 保险丝');return;}
+   if(!flag('电池In')){if(S.sel==='电池'){S.flags.电池In=true;take('电池');sfx('unlock');msg('电池装入。现在摇柄插口…');}
+    else need('电池','a 电池');return;}
+   if(!flag('摇柄In')){if(S.sel==='摇柄'){S.flags.摇柄In=true;take('摇柄');sfx('metal');
+     msg('摇柄装好。点击机器转动。');}
+    else need('摇柄','摇柄');return;}
+   msg('电力在黄铜中嗡鸣。');return;}
+  if(inCirc(x,y,640,320,170)){ /* machine */
+   if(flag('machineOn')){if(!flag('方块3')){S.flags.方块3=true;getCube();msg('机器交出黑方块和数字：7391。(3/5)');}
+    else msg('7391。烙在小屏幕上。');}
+   else if(flag('保险丝In')&&flag('电池In')&&flag('摇柄In')){S.flags.machineOn=true;add分数(150);sfx('方块');
+    msg('你摇动。机器醒来，吃掉一段无名记忆，显示：7391。再点它。');}
+   else msg('记忆机器。没电。它要保险丝、电池和摇柄。');return;}
+  msg('一瓶瓶湖水，标着年份。不要喝。');}
+ else if(S.room===3){
+  if(inRect(x,y,545,60,190,520)){go(3,'clock');sfx('wood');return;}
+  if(inCirc(x,y,400,150,80)||inCirc(x,y,880,150,80)){msg('家族肖像。每张脸都是不同年龄的你。');return;}
+  msg('大厅。座钟是这栋房子的心脏。');}
+ else if(S.room===4){
+  if(inRect(x,y,880,220,190,250)){ /* keypad */
+   if(flag('codeDone')){msg('键盘泛绿光。7391。');return;}
+   const keys=[[920,330,'1'],[976,330,'2'],[1032,330,'3'],[920,378,'4'],[976,378,'5'],[1032,378,'6'],
+    [920,426,'7'],[976,426,'8'],[1032,426,'9'],[975,474,'0']];
+   for(const k of keys){if(inCirc(x,y,k[0],k[1],24)){S.keypad+=k[2];sfx('click');
+    if(S.keypad.length===4){if(S.keypad==='7391'){S.flags.codeDone=true;add分数(150);sfx('unlock');
+      if(!flag('方块5')){S.flags.方块5=true;getCube();}
+      msg('7391。门边暗格打开——第五块黑方块。(5/5)');}
+     else{S.keypad='';sfx('bad');msg('错了。实验室机器知道数字。');}}
+    return;}}
+   msg('键盘。四位数字。');return;}
+  if(inRect(x,y,210,220,190,250)){ /* 金锁 */
+   if(flag('goldUnlocked')){msg('金锁打开了。');return;}
+   if(S.sel==='goldkey'){S.flags.goldUnlocked=true;take('goldkey');sfx('unlock');add分数(100);
+    msg('金钥匙转动，像本就属于你。');check大门();}
+   else need('goldkey','金钥匙');return;}
+  if(inRect(x,y,470,40,340,560)){ if(flag('doorOpen')){win();}
+   else{msg('门。它要五块黑方块、金锁打开、输入密码。('+S.mem+'/5 方块s)');sfx('wood');}
+   return;}
+  msg('五个插槽。一扇门。另一边也许是清晨。');}}
+function check大门(){if(flag('goldUnlocked')&&flag('codeDone')&&S.mem>=5&&!flag('doorOpen')){
+ S.flags.doorOpen=true;sfx('door');msg('五方块。金锁。密码。门通向清晨。点击门。',9000);}}
+setInterval(check大门,800);
+function win(){if(S.won)return;S.won=true;sfx('win');const secs=Math.floor((Date.now()-S.t0)/1000);
+ const bonus=Math.max(0,600-secs);add分数(bonus);
+ const ov=document.getElementById('overlay');ov.classList.remove('hidden');
+ ov.innerHTML='<h2>你<b>逃脱了</b></h2><div class="rule"></div>'+
+ '<p>湖又只是湖了。口袋里五块黑方块<br>哼着你几乎记得的曲子——她的曲子。</p>'+
+ '<p>⏱ '+fmt(secs)+' &nbsp;·&nbsp; ◆ 5/5 memories &nbsp;·&nbsp; ✦ score '+S.score+'</p>'+
+ '<p style="color:#8fa0b3;font-size:13px">'+(secs<300?'S级——房子几乎没注意到你。':secs<600?'A级——猫头鹰先生印象深刻。':'B级——你差点留下来吃晚饭。')+'</p>'+
+ '<button onclick="location.reload()">↺ &nbsp;再次进入</button>';}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+cv.addEventListener('pointerdown',e=>{if(!S.started||S.won)return;audio();if(AC&&AC.state==='suspended')AC.resume();
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ if(S.zoom)clickZoom(x,y);else clickRoom(x,y);});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ S.par.x=((e.clientX-r.left)/r.width-.5)*2;S.par.y=((e.clientY-r.top)/r.height-.5)*2;});
+function hint(){let h='';
+ if(!flag('目镜Used'))h='书房：点击画像特写——它会转开。1847开后面保险柜。右抽屉有摇柄。';
+ else if(!flag('safeOpen'))h='保险柜要画中年份：1847。点击每个拨盘。';
+ else if(!flag('drawerOpen'))h='用铁钥匙（口袋里选中）开书桌抽屉特写。';
+ else if(!flag('booksDone'))h='图书馆 verse: wound=red, sky=blue, field=green, crown=gold.';
+ else if(!flag('machineOn'))h='实验室：螺丝刀开通风口得保险丝；保险丝+电池+摇柄装入电源，点击机器。';
+ else if(!flag('clockDone'))h='大厅座钟：特写用 + / − 调到11:47。';
+ else if(!flag('codeDone'))h='大门键盘：机器显示7391。';
+ else if(!flag('goldUnlocked'))h='选择金钥匙，点击门边金锁。';
+ else h='五方块、锁、密码齐了——点击大门。';
+ msg('💡 '+h,8000);sfx('click');}
+document.getElementById('hintBtn').onclick=()=>{if(S.started){hint();}};
+document.getElementById('clueBtn').onclick=()=>{audio();sfx('click');showClues();};
+addEventListener('keydown',e=>{if(!S.started||S.won)return;
+ if(e.key==='ArrowRight'&&!S.zoom&&S.room<4)go(S.room+1);
+ else if(e.key==='ArrowLeft'&&!S.zoom&&S.room>0)go(S.room-1);
+ else if(e.key==='Escape'&&S.zoom)go(S.room);
+ else if(e.key==='h'||e.key==='H')hint();});
+document.getElementById('soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊':'🔇';};
+document.getElementById('restartBtn').onclick=()=>location.reload();
+let _starting=false;function startGame(e){if(e)e.preventDefault();if(_starting||S.started)return;_starting=true;
+ document.getElementById('overlay').classList.add('hidden');S.started=true;S.t0=Date.now();
+ try{updateTag();renderInv();msg('书房。她的书桌、画像、雨。点画像开始。',6000);}catch(err){}
+ try{audio();if(AC&&AC.state==='suspended')AC.resume();startAmbience();sfx('door');}catch(err){}}
+objective();const _sb=document.getElementById('startBtn');
+_sb.addEventListener('touchend',startGame,{passive:false});
+_sb.addEventListener('pointerup',startGame);
+_sb.addEventListener('click',startGame);
+/* ---------- main loop ---------- */
+let _fc=0;function frame(t){requestAnimationFrame(frame);if((++_fc%45)===0&&S.started)objective();ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(S.shake>0){ctx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake);S.shake*=.85;if(S.shake<.5)S.shake=0;}
+ ctx.save();ctx.translate(S.par.x*-6,S.par.y*-4);
+ if(S.zoom)drawZoom(t);else DRAW[S.room](t);
+ ctx.restore();dust(t);grain();vignette();
+ if(S.fadeDir!==0){S.fade+=S.fadeDir*.045;
+  if(S.fade>=1){S.fade=1;applyPending();}
+  if(S.fade<=0){S.fade=0;S.fadeDir=0;}}
+ if(S.fade>0)R(0,0,W,H,'rgba(0,0,0,'+S.fade+')');
+ if(S.msgT&&performance.now()>S.msgT){document.getElementById('msg').style.opacity=0;S.msgT=0;}
+ if(S.started&&!S.won)document.getElementById('time').textContent=fmt(Math.floor((Date.now()-S.t0)/1000));}
+updateTag();renderInv();requestAnimationFrame(frame);
+</script></body></html>
